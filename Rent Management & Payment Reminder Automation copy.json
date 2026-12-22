@@ -1,0 +1,188 @@
+{
+  "name": "Rent Management & Payment Reminder Automation copy",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "092f056d-81bc-4f11-bf67-d6c265d67ce6",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bbd9b2e6-fd38-43ab-9a13-c33e2129a709",
+              "leftValue": "={{ $json.Status.trim().toLowerCase() }}",
+              "rightValue": "paid",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "57533f4d-b430-4381-b296-8a1280b7f44f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Rent Received",
+        "message": "=Dear {{ $json.Name.trim() }}, aapka Rs. {{ $json.Rent }} rent mil gaya hai, shukriya.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "b0070bd7-c193-455f-9db1-17b3a4b40a4f",
+      "name": "Send a message",
+      "webhookId": "af3b086a-1d9c-4d0c-afa1-46c2d5e31002",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9jOYh5HPoHAY2c6Y",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Rent Reminder",
+        "message": "=Dear {{ $json.Name.trim() }}, aapka Rs. {{ $json.Rent }} rent baqi hai, due date {{ $json['Due Date'] }} hai.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        96
+      ],
+      "id": "0b8d39a2-43b1-4552-afe2-a7d85d9ce1ee",
+      "name": "Send a message1",
+      "webhookId": "52868edd-4b91-4352-a06a-01235038e9a2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9jOYh5HPoHAY2c6Y",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "84759ff0-902b-4423-b76c-e54edbb141f9",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LSojBpaIH96L9ohr",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a5a9ad09-da4d-4fe4-aa46-9ad9652c7418",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a226036dc32aabe64b13f32f0c4574aab36d54a3a37e5cdecba77de1ae30e3bb"
+  },
+  "nodeGroups": [],
+  "id": "c0IsDDd1do4JIVAt",
+  "tags": []
+}
